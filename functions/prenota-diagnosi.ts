@@ -73,7 +73,9 @@ export function controlla(b: Record<string, unknown>): Richiesta | string {
   if (nome.length < 2) {
     return "Scriva il Suo nome.";
   }
-  const telefono = pulisci(b.telefono, 30).replace(/[\s.\-\/()]/g, "");
+  // Prefisso italiano tolto (cellulari con 3, fissi con 0): «+39 333...» e «333...» sono lo stesso numero, anche per il
+  // controllo dei doppioni. Prova dal vivo del 14/12/2026: «+39 000 000 0001» e «0000000001» risultavano due richieste.
+  const telefono = pulisci(b.telefono, 30).replace(/[\s.\-\/()]/g, "").replace(/^(\+39|0039)(?=[03])/, "");
   if (!/^\+?\d{8,15}$/.test(telefono)) {
     return "Il numero di telefono non sembra giusto.";
   }
